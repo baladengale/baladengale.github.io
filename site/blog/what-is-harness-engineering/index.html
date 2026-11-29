@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The model gets the glory; the harness gets the work done. What sits around a model like Claude, and why it decides whether an agent ships or wanders off">
+  <title>What Is Harness Engineering? Agent = Model + Harness — Bala Dengale</title>
+  <link rel="stylesheet" href="/assets/css/style.css?v=2026.08.30">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⌘</text></svg>">
+  <script>document.documentElement.setAttribute('data-theme',(function(){try{return localStorage.getItem('theme')||'dark'}catch(e){return 'dark'}})());</script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="site-nav container">
+  <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <a class="brand" href="/"><span class="brand-name">bala<span class="dot">.</span>dengale</span><span class="brand-desc">Agentic AI · Kubernetes · Platform Engineering</span></a>
+    <div class="nav-right">
+      <ul><li><a href="/">Home</a></li><li><a href="/workex.html">Work Experience</a></li><li><a href="/blog/" class="active">Blog</a></li><li><a href="/life.html">Life</a></li>
+      <li><a href="https://github.com/baladengale" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/baladengale" target="_blank" rel="noopener">LinkedIn</a></li></ul>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle light / dark">
+        <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <article>
+    <header class="post-header container">
+      <div class="meta">
+        <span>November 29, 2026</span><span class="dot" style="color:var(--border)">•</span>
+        <span>10 min read</span><span style="color:var(--border)">•</span>
+        <span>Bala Dengale</span>
+      </div>
+      <h1>What Is Harness Engineering? Agent = Model + Harness</h1>
+      <p class="subtitle">The model gets the glory; the harness gets the work done. What sits around a model like Claude, and why it decides whether an agent ships or wanders off</p>
+      <div class="tag-row"><span class="tag-sm">ai</span><span class="tag-sm">agents</span><span class="tag-sm">claude</span><span class="tag-sm">harness-engineering</span></div>
+    </header>
+    <div class="article container">
+      <div class="toc"><h4>Contents</h4><ul><li><a href="#the-problem-with-a-vanilla-model">The problem with a vanilla model</a></li><li><a href="#agent-model-harness">Agent = Model + Harness</a></li><li><a href="#what-s-actually-inside-a-harness">What's actually inside a harness</a></li><li><a href="#the-evidence-change-the-harness-not-the-model">The evidence: change the harness, not the model</a></li><li><a href="#a-real-harness-dissected">A real harness, dissected</a></li><li><a href="#the-same-harness-on-production-agents">The same harness on production agents</a></li><li><a href="#when-to-reach-for-it-and-when-to-stop">When to reach for it, and when to stop</a></li></ul></div>
+      <p>You give Claude a task. The first ten minutes are magic. Files open, code appears, the plan sounds right. Then it edits something it had no reason to touch, the tests go red, and it tells you it's done.</p>
+<p>The instinct that follows is to rewrite the prompt, or to blame the model. I've done both. Neither is usually the problem.</p>
+<p><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener">Anthropic has the cleanest proof</a>. Give a frontier coding model a single prompt, "build a clone of claude.ai", and it "will fall short of building a production-quality web app". It tries "to do too much at once", attempting "to one-shot the app", and "declares victory on the entire project too early". Keep the model exactly as it is and wrap a thin layer of scaffolding around it: a spec of features, a progress file, a git commit per feature, a browser test before anything counts as done. The same model starts working its way down the list, one feature at a time.</p>
+<blockquote><p>Same model. Different wrapper. The wrapper is called the <strong>harness</strong>, and engineering it has quietly become a discipline of its own.</p></blockquote>
+<p>That experiment ran a year ago, on the frontier model of the time. The models have come a long way since. <a href="https://www.anthropic.com/claude-opus-5-5" target="_blank" rel="noopener">Opus 5.5</a> is built for "long-running agentic coding and knowledge work", and <a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">Fable 5.2</a> for "demanding reasoning and long-horizon agentic work". The lesson has outlasted every model since. Claude Code's <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">guide for today's models</a> still warns that "Claude stops when the work looks done".</p>
+<h2 id="the-problem-with-a-vanilla-model">The problem with a vanilla model</h2>
+<p>A vanilla model is a brilliant text predictor with no memory, no hands, and no way to check its own work. Chatbots hid that. Every answer is one turn long, a human reads it, and judgement stays with the person.</p>
+<p>Agents take the human out of the middle, and every weakness becomes an incident. I wrote about the scariest version in <a href="/blog/nine-of-ten-steps/">Nine of Ten Steps</a>: an agent skips a step and writes a confident answer anyway. Nobody notices, because it reads fine.</p>
+<p>Anthropic's research on long-running agents ran into the same two habits in coding agents. One is trying to build the whole app in a single pass. The other is stopping early, because the work <em>looks</em> done.</p>
+<p><a href="https://www.databricks.com/blog/ai-harness" target="_blank" rel="noopener">Databricks names</a> two more ways a long session goes stale. <strong>Context rot</strong>: "as conversation history grows, the model's reasoning quality degrades". <strong>Tool overload</strong>: "giving the model too many tools at once increases confusion and slows decision-making before any work begins".</p>
+<p>The built-in fix for a filling context window is compaction, summarising the conversation so the agent can keep going. It isn't enough. Anthropic's verdict is blunt: "compaction isn't sufficient", because it "doesn't always pass perfectly clear instructions to the next agent".</p>
+<p>Behind all of these sits one mechanism, and it's the line I'd like you to leave with.</p>
+<blockquote><p><strong>The model only ever sees what the harness gives it.</strong></p></blockquote>
+<p>The problem with a vanilla model isn't intelligence. It's the absence of structure around the intelligence.</p>
+<h2 id="agent-model-harness">Agent = Model + Harness</h2>
+<p>So what exactly is the harness? <a href="https://www.langchain.com/blog/the-anatomy-of-an-agent-harness" target="_blank" rel="noopener">Vivek Trivedy's summary</a> on the LangChain blog is the cleanest I've found: <strong>Agent = Model + Harness</strong>. "If you're not the model, you're the harness." The model contains the intelligence. The harness is everything that makes it useful.</p>
+<p>The term is easy to confuse with its neighbours, so here is the ladder. Prompt engineering crafts what you say. Context engineering curates what the model sees. Harness engineering designs the environment the model works in, and the first two live inside it. It also gives you a useful diagnostic. The agent misread your instructions? Fix the prompt. It's missing information, or working from stale context? Fix the context. It's stuck in a state it can't recover from, or calling tools in the wrong order? That's harness work.</p>
+<h2 id="what-s-actually-inside-a-harness">What's actually inside a harness</h2>
+<p>Open one up and the same handful of parts show up in nearly every implementation. What surprised me was how little of it is about the prompt.</p>
+<ul><li><strong>The loop.</strong> Gather context, take action, verify the work, repeat until something says stop. <a href="https://www.langchain.com/blog/how-to-build-a-custom-agent-harness" target="_blank" rel="noopener">LangChain defines</a> an agent as "a model calling tools in a loop until it completes a task and returns a result". It's the difference between answering and working.</li><li><strong>Context and memory.</strong> Compaction, retrieval, trimming stale turns, shrinking large tool outputs. This is where context rot lives, and the strongest harnesses fight it by keeping memory in files rather than in the model.</li><li><strong>Tools.</strong> The schemas that expose the shell, the filesystem, the browser, your APIs. <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic's team</a> says it "spent more time optimizing our tools than the overall prompt". Less is often more, too. <a href="https://www.mongodb.com/company/blog/technical/agent-harness-why-llm-is-smallest-part-of-your-agent-system" target="_blank" rel="noopener">Vercel</a> removed eighty percent of its agent's tools and "watched success rates climb from eighty to one hundred percent", same model.</li><li><strong>Sandboxes.</strong> Tool calls run somewhere a bad command can't do harm. <a href="https://code.claude.com/docs/en/sandbox-environments" target="_blank" rel="noopener">Claude Code's sandbox</a> "uses operating system primitives to restrict the filesystem and network access" of the commands it runs.</li><li><strong>Guardrails.</strong> Deterministic gates, approvals, allowlists. This is the part people get wrong. A prompt is an instruction, not a security boundary. Claude Code's <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">hooks</a> are the concrete version: a handler on <code>PreToolUse</code> can veto a tool call with an exit code, so "please don't run rm -rf" becomes code that can't be argued with.</li><li><strong>Verification.</strong> Something outside the model checks the work: a test, a browser, a second agent. <a href="https://www.databricks.com/blog/ai-harness" target="_blank" rel="noopener">Databricks' test</a> for a good harness is that it doesn't "just let the model act", it checks the work. <a href="https://addyosmani.com/blog/agent-harness-engineering/" target="_blank" rel="noopener">Addy Osmani</a>'s reason is sharper: "agents reliably skew positive when grading their own work". <a href="https://mitchellh.com/writing/my-ai-adoption-journey" target="_blank" rel="noopener">Mitchell Hashimoto</a> puts it from the user's side: "If you give an agent a way to verify its work, it more often than not fixes its own mistakes and prevents regressions."</li></ul>
+<p>One deeper lesson comes from <a href="https://arxiv.org/abs/2405.15793" target="_blank" rel="noopener">the SWE-agent paper</a>. Its authors treated the tools as an interface in their own right, an agent-computer interface, and found it "significantly enhances an agent's ability to create and edit code files, navigate entire repositories, and execute tests". The tools are not plumbing. They're part of how the model thinks.</p>
+<h2 id="the-evidence-change-the-harness-not-the-model">The evidence: change the harness, not the model</h2>
+<p>If the harness were only plumbing, none of this would matter much. The numbers say otherwise, and these are the companies' own.</p>
+<ul><li><a href="https://addyosmani.com/blog/agent-harness-engineering/" target="_blank" rel="noopener">LangChain's team</a> "moved a coding agent from Top 30 to Top 5" on the Terminal-Bench leaderboard "by changing only the harness".</li><li><a href="https://www.mongodb.com/company/blog/technical/agent-harness-why-llm-is-smallest-part-of-your-agent-system" target="_blank" rel="noopener">Harvey's legal agents</a> "more than doubled their accuracy through harness optimization alone".</li><li><a href="https://openai.com/index/harness-engineering/" target="_blank" rel="noopener">OpenAI's Codex team</a> built an internal product in five months with "zero manually-written code": roughly a million lines, about 1,500 pull requests. Their summary is five words: "Humans steer. Agents execute."</li></ul>
+<p>Anthropic's research makes the same point from the other side. In the setup below, the biggest improvement didn't come from better instructions. It came from letting the agent see its own work: "providing Claude with these kinds of testing tools dramatically improved performance".</p>
+<p><a href="https://addyosmani.com/blog/agent-harness-engineering/" target="_blank" rel="noopener">Osmani's one-liner</a> is the whole thesis: "A decent model with a great harness beats a great model with a bad harness."</p>
+<h2 id="a-real-harness-dissected">A real harness, dissected</h2>
+<p>Anthropic's setup for long-running agents is the best documented harness I know of, so let's open it up. The goal: turn one short prompt into a large working application.</p>
+<p><strong>The first session sets the stage.</strong> An initializer agent turns the prompt into a JSON spec: over 200 features, every one marked <code>passes: false</code>. It writes an <code>init.sh</code> that starts the dev server, a <code>claude-progress.txt</code> log, and makes the first git commit.</p>
+<p><strong>Every session after that runs the same loop.</strong></p>
+<!-- Diagram: first cut on the site's existing loop styles. Swap for a custom diagram later. -->
+<figure class="diag">
+  <figcaption><span class="diag-k">One session</span> Every session after the first runs this</figcaption>
+  <div class="loop-row">
+    <div class="loop-node">Plan<span>read the spec, reason, pick one feature</span></div>
+    <div class="loop-arr">→</div>
+    <div class="loop-node">Build<span>that one feature, nothing else</span></div>
+    <div class="loop-arr">→</div>
+    <div class="loop-node">Verify<span>use it in a browser, as a user would</span></div>
+    <div class="loop-arr">→</div>
+    <div class="loop-node loop-node-end">Commit<span>flip <code>passes</code>, write the log, end</span></div>
+  </div>
+  <p class="loop-note">The next session starts blank and reads all of this back from the repo.</p>
+</figure>
+<p>Each session starts blank. It reads the spec, the git log and the progress file, works out where things stand, and commits to one feature. It builds that one thing, uses it in a real browser "as a human user would", and only then flips <code>passes</code> and commits. If the app is already broken when the session opens, it runs <code>git revert</code> first, because building on a broken base "would likely make the problem worse".</p>
+<p>Every piece answers a specific failure. The all-failing spec means there is always visible work left, which kills the early victory. One feature per session keeps the context small. The browser gate kills "looks done, isn't done". And the commit is the checkpoint: the last good state is one revert away, and a second attempt can branch from it.</p>
+<p><a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">The 2026 follow-up</a> split the work across three roles. A <strong>planner</strong> writes the spec, a <strong>generator</strong> implements it, and an <strong>evaluator</strong> drives the running app in a browser and grades it. In my own runs this is where Opus 5.5 and Fable 5.2 have impressed me most: they follow the loop and hand off cleanly between the steps. It costs more, about six hours and $200 against twenty minutes and $9 for a solo run, and buys a clear quality gap. Then the twist that keeps this field honest. When a newer model arrived, Anthropic deleted a piece of that scaffolding, because the model no longer needed it. "The space of interesting harness combinations doesn't shrink as models improve. Instead, it moves."</p>
+<h2 id="the-same-harness-on-production-agents">The same harness on production agents</h2>
+<p>Claude Code and Codex ship with a harness because they are coding agents: a repo, a shell and a test suite are right there. The agents we run in production are built on LangChain and ADK, and none of that comes for free. The framework gives you the loop and the state. The rest of the harness is yours to add. The good news is that both frameworks already have a slot for each part.</p>
+<table><thead><tr><th>Harness part</th><th>LangGraph</th><th>ADK</th></tr></thead><tbody><tr><td>What "done" means</td><td>A state schema and an explicit end node, both written by you</td><td>The agent's instruction plus <code>session.state</code>, a dict that grows as the conversation runs</td></tr><tr><td>Checkpoint and history</td><td>A snapshot <a href="https://docs.langchain.com/oss/python/langgraph/checkpointers" target="_blank" rel="noopener">at each super-step</a>, with <code>get_state_history</code> to look back and <code>update_state</code> to branch</td><td>Every state change is written onto a session event, through <code>append_event</code></td></tr><tr><td>Verify before done</td><td>A node that checks the work before the end</td><td><code>after_model_callback</code>, or a checker agent</td></tr><tr><td>Gates and guardrails</td><td><code>interrupt()</code> pauses the run until someone answers; <a href="https://docs.langchain.com/oss/python/langchain/middleware" target="_blank" rel="noopener">middleware</a> hooks around every model and tool call</td><td><code>before_</code> callbacks can stop a step before it happens; return an <code>LlmResponse</code> and the model call is skipped</td></tr><tr><td>Memory beyond one run</td><td>The Store, for data "outside the graph state"</td><td><code>user:</code> and <code>app:</code> state prefixes, shared across sessions</td></tr></tbody></table>
+<p><a href="https://docs.langchain.com/oss/python/langgraph/interrupts" target="_blank" rel="noopener">LangGraph's docs</a> say to "use a durable checkpointer in production". <a href="https://adk.dev/sessions/state/" target="_blank" rel="noopener">ADK's</a> say of the in-memory session service: "State is lost on restart." Until state lives in a database you have the loop without the commit, so that is where I'd start.</p>
+<p>Then make verification a step, not a hope in the prompt. In LangGraph that is a node before the end. In ADK it is a <a href="https://adk.dev/callbacks/types-of-callbacks/" target="_blank" rel="noopener">callback</a> or a checker agent. And turn it into a regression test. <a href="https://adk.dev/evaluate/" target="_blank" rel="noopener">ADK's eval sets</a> run the agent against predefined conversations, its built-in <code>tool_trajectory_avg_score</code> is an "exact match of tool call trajectory", and you can "integrate agent evaluations into your CI/CD pipelines".</p>
+<p>That is <a href="/blog/nine-of-ten-steps/">the evals idea from an earlier post</a>, arriving from the other direction. It also finishes the thought in <a href="/blog/story-from-chatbots-to-agents/">the frameworks post</a>. The framework ships the loop, and it is the swappable part. The harness is what you build around it, and it is the part worth keeping when the framework changes.</p>
+<h2 id="when-to-reach-for-it-and-when-to-stop">When to reach for it, and when to stop</h2>
+<p>A harness pays when the model has to act, not just answer: many dependent steps, real systems on the other end, and a result you can check. Coding agents, research pipelines, browser agents. For a one-shot question, a thin wrapper is the right harness, and anything heavier only adds cost and new ways to fail.</p>
+<p>When you build one, grow it like a ratchet, not a blueprint. <a href="https://addyosmani.com/blog/agent-harness-engineering/" target="_blank" rel="noopener">Osmani's rule</a>: "you only add constraints when you've seen a real failure."</p>
+<p>The rules in my own setup started that way, some of them while I was writing this post. Two research agents blew past a soft budget of about 150k tokens in a single round, spending 195k and 375k. A rule written beforehand, two blown budgets means stop, is what halted them. And the first draft quoted sources at length, and read perfectly well, until each page was opened and several of the quotes turned out not to be there. They had come from a research summary.</p>
+<blockquote><p>A wrong answer from an agent reads exactly like a right one. That is what the harness is for.</p></blockquote>
+<p>Prompt engineering fixed how we ask. Context engineering fixed what the model sees. Harness engineering fixes what the model can do, and how it is kept honest while doing it.</p>
+<p>The best AI won't be the one with the biggest model. It will be the one with the most carefully engineered harness.</p>
+<hr>
+<p><em>Thanks for reading — ping me at dengalebr@gmail.com to discuss.</em></p>
+    </div>
+    <div class="post-footer container">
+      <a class="btn btn-ghost" href="/blog/">← All posts</a>
+      <a class="btn btn-primary" href="mailto:dengalebr@gmail.com?subject=Re: What Is Harness Engineering? Agent = Model + Harness">Discuss this post</a>
+    </div>
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="container inner">
+    <div>© <span class="yr"></span> Bala Dengale · It's just you, me, and the code.</div>
+    <div class="links">
+      <a href="mailto:dengalebr@gmail.com">dengalebr@gmail.com</a>
+      <a href="https://github.com/baladengale" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/baladengale" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.facebook.com/balasaheb.dengale" target="_blank" rel="noopener">Facebook</a>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=2026.08.30"></script>
+</body>
+</html>

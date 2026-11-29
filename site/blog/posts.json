@@ -1,5 +1,21 @@
 [
   {
+    "title": "What Is Harness Engineering? Agent = Model + Harness",
+    "subtitle": "The model gets the glory; the harness gets the work done. What sits around a model like Claude, and why it decides whether an agent ships or wanders off",
+    "date": "2026-11-29",
+    "tags": "ai, agents, claude, harness-engineering",
+    "draft": "false",
+    "slug": "what-is-harness-engineering",
+    "tags_list": [
+      "ai",
+      "agents",
+      "claude",
+      "harness-engineering"
+    ],
+    "reading_minutes": 10,
+    "excerpt": "You give Claude a task. The first ten minutes are magic. Files open, code appears, the plan sounds right. Then it edits something it had no reason to touch, the tests go red, and it tells you it's\u2026"
+  },
+  {
     "title": "The story so far: from chatbots to agents",
     "subtitle": "It's 2 AM and I'm wondering if I picked the wrong agent framework. Four years, three waves \u2014 and why the endgame was never a framework at all",
     "date": "2026-08-30",
