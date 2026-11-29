@@ -10,7 +10,6 @@ Markdown rendered by a stdlib-only Python builder.
 | URL | What it is |
 |---|---|
 | **https://baladengale.com** | Canonical site (GitHub Pages custom domain, HTTPS) |
-| **https://baladengale.is-a.dev** | Full mirror, auto-synced on every deploy |
 | https://baladengale.github.io | Redirects to `baladengale.com` (default GitHub behaviour) |
 | https://baladengale.blogspot.com | Legacy external blog (older posts — linked from Life + one post) |
 | http://localhost:8090 | Local preview via Docker (`baladengale-site` image) |
@@ -38,7 +37,7 @@ baladengale.github.io/
 ├── spec/                        ← docs: site-spec, architecture, guidelines
 ├── deploy/                      ← Kubernetes manifests + nginx conf (see deploy/README.md)
 ├── Dockerfile                   ← build (python) → serve (nginx:alpine), healthcheck
-├── .github/workflows/static.yml ← deploy pipeline (Pages + is-a.dev mirror sync)
+├── .github/workflows/static.yml ← deploy pipeline (GitHub Pages)
 ├── profile/                     ← resume PDF (Bala Dengale 2025) — not part of the site build
 └── photos/                      ← local-only originals (gitignored — never committed)
 ```

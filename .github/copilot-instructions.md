@@ -25,7 +25,7 @@ guidelines). When those disagree with this file, trust them.
 ├── spec/                        # site-spec, architecture, guidelines
 ├── deploy/                      # Kubernetes + nginx for container/kind deploys
 ├── Dockerfile                   # python build → nginx serve
-├── .github/workflows/static.yml # Pages deploy + is-a.dev mirror sync
+├── .github/workflows/static.yml # Pages deploy
 └── photos/                      # local-only originals (gitignored)
 ```
 
@@ -36,8 +36,7 @@ guidelines). When those disagree with this file, trust them.
   custom properties in `:root` (dark) and `:root[data-theme="light"]`.
 - **Blog** — `site/posts/*.md` are the source of truth; run `python3 site/build.py`
   to regenerate `site/blog/` (pages, index, `posts.json`). Never edit `blog/` by hand.
-- **Deploy** — push to `main` → GitHub Actions builds and deploys `site/` to GitHub Pages,
-  and mirrors the built site to the `baladengale-redirect` repo (serves `baladengale.is-a.dev`).
+- **Deploy** — push to `main` → GitHub Actions builds and deploys `site/` to GitHub Pages.
 
 ## Coding Conventions
 

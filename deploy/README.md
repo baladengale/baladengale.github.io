@@ -1,7 +1,7 @@
 # baladengale-site — personal site + blog, deployed to local kind
 
-Personal website and blog of Bala Dengale (previously `baladengale.is-a.dev` +
-`baladengale.blogspot.com`), unified in one place.
+Personal website and blog of Bala Dengale (previously `baladengale.blogspot.com`),
+unified in one place.
 
 ```
 ┌────────────────┐   build.py    ┌─────────────┐  Dockerfile  ┌────────────────┐

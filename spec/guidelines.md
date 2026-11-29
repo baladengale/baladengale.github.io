@@ -52,8 +52,7 @@ Rules that keep posts consistent:
 ## Commit & deploy
 
 - Commit both the source **and** the regenerated `blog/` output.
-- Push to `main` → GitHub Actions deploys to `baladengale.com` **and** mirrors to
-  `baladengale.is-a.dev` in one go.
+- Push to `main` → GitHub Actions deploys to `baladengale.com`.
 
 ## Do / Don't
 

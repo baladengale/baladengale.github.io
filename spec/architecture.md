@@ -18,7 +18,7 @@ baladengale.github.io/
 ├── spec/                        ← this doc suite (site-spec, architecture, guidelines)
 ├── deploy/                      ← Kubernetes manifests + nginx conf (kind deploys)
 ├── Dockerfile                   ← python build → nginx serve (container image)
-├── .github/workflows/static.yml ← Pages deploy + is-a.dev mirror sync
+├── .github/workflows/static.yml ← Pages deploy
 ├── profile/                     ← resume PDF (not part of the site build)
 └── photos/                      ← local-only image originals (gitignored)
 ```
@@ -55,12 +55,9 @@ renders the 3 newest posts. No backend — the JSON is a static file rebuilt on 
 
 1. **build** — `python3 site/build.py`, then uploads `site/` as the Pages artifact
    (so absolute paths like `/assets`, `/blog`, `/workex.html` resolve at the Pages root).
-2. **mirror** — clones [`baladengale-redirect`](https://github.com/baladengale/baladengale-redirect),
-   wipes it (keeping `.git` + `CNAME`), copies the built `site/`, and pushes — that repo
-   serves `baladengale.is-a.dev`.
-3. **deploy** — publishes the artifact to GitHub Pages.
+2. **deploy** — publishes the artifact to GitHub Pages.
 
-One push → both domains.
+One push → live site.
 
 ### Container (Docker)
 
@@ -78,7 +75,6 @@ adds gzip, pretty URLs (`/blog/<slug>` → `index.html`), and image/cache header
 | URL | Role |
 |---|---|
 | `baladengale.com` | canonical (GitHub Pages custom domain, HTTPS) |
-| `baladengale.is-a.dev` | full mirror (the `baladengale-redirect` repo) |
 | `baladengale.github.io` | redirects to `baladengale.com` (default GitHub behaviour) |
 | `baladengale.blogspot.com` | legacy external blog (older posts, linked from Life + one post) |
 
